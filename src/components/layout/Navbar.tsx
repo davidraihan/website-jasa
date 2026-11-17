@@ -106,6 +106,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setIsOpen(false)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'flex min-h-11 items-center rounded-control px-3 py-2 text-base font-medium transition-colors',
@@ -123,6 +124,7 @@ export function Navbar() {
                 href={buildWhatsAppUrl(waMessages.general)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-signal px-4 text-base font-semibold text-ink hover:bg-signal-soft"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
