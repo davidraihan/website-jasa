@@ -37,7 +37,7 @@ export const contactSchema = z.object({
   paket: z.enum(packageValues),
   kesiapanMateri: z.enum(materialValues),
   pesan: z.string().trim().min(10, 'Pesan minimal 10 karakter').max(1000, 'Pesan maksimal 1000 karakter'),
-  website: z.string().max(0).optional(), // honeypot: harus kosong
+  website: z.string().optional(), // honeypot: jika terisi, route menganggap bot dan mengembalikan 200
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;

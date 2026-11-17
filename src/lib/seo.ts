@@ -21,7 +21,20 @@ export function createPageMetadata({ title, description, path, absoluteTitle = f
       siteName: siteConfig.name,
       locale: siteConfig.locale,
       type: 'website',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: fullTitle,
+        },
+      ],
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      images: ['/opengraph-image'],
+    },
   };
 }
