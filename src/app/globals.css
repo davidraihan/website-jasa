@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+/* Nama variabel font cocok dengan `variable` di next/font pada layout.tsx */
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-ink: #10233f;
+  --color-paper: #f4f7fb;
+  --color-mist: #e6edf6;
+  --color-line: #cbd6e4;
+  --color-muted: #4a5b73;
+  --color-blueprint: #1f5fd1;
+  --color-blueprint-300: #8db4f5;
+  --color-signal: #f26b1d;
+  --color-signal-soft: #ff8a3d;
+  --color-success: #14804a;
+  --color-danger: #c62828;
+  --color-wa: #0f7a6d;
+
+  --radius-control: 0.375rem;  /* tombol dan input */
+  --radius-panel: 0.875rem;    /* panel dan kartu */
+  --shadow-stamp: 6px 6px 0 0 var(--color-ink); /* hanya untuk paket featured */
+  --container-page: 72rem;     /* dipakai sebagai max-w-page */
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-blueprint); outline-offset: 3px; }
+  .on-ink :focus-visible { outline-color: var(--color-signal); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+/* Latar grid cetak biru: dipakai hanya di hero */
+.bg-blueprint-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, rgb(31 95 209 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(31 95 209 / 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Satu-satunya animasi non-interaktif: wireframe "digambar" saat halaman dimuat */
+@keyframes wire-draw {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.2; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.wire-draw {
+  animation: wire-draw 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire-draw { animation: none; }
+}
