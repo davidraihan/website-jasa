@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
 
-export function Footer() {
+export async function Footer() {
+  'use cache';
   const currentYear = new Date().getFullYear();
 
   return (
