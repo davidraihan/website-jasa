@@ -88,10 +88,9 @@ export function Navbar() {
           <div className="hidden items-center gap-2 md:flex">
             <Link
               href="/paket-harga"
-              className="inline-flex items-center gap-1.5 rounded-full border border-blueprint/30 bg-blueprint-50 px-3 py-1 text-xs font-semibold text-blueprint transition-colors hover:bg-blueprint/15"
+              className="px-2 py-2 text-sm font-bold text-blueprint underline underline-offset-4 decoration-2 transition-colors hover:text-ink"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-              <span>Promo</span>
+              Promo
             </Link>
 
             <button
@@ -167,10 +166,9 @@ export function Navbar() {
                   <Link
                     href="/paket-harga"
                     onClick={() => setIsOpen(false)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-blueprint/30 bg-blueprint-50 px-2.5 py-0.5 text-xs font-semibold text-blueprint"
+                    className="text-xs font-bold text-blueprint underline underline-offset-4 decoration-2 hover:text-ink"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-                    <span>Lihat Promo</span>
+                    Lihat Promo
                   </Link>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
