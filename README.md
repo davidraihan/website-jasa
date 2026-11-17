@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Website Jasa Pembuatan Website (Next.js)
 
-## Getting Started
+Website profil bisnis jasa pembuatan website profesional berbasis Next.js App Router, TypeScript, dan Tailwind CSS bertema visual "cetak biru" (blueprint).
 
-First, run the development server:
+---
 
+## Cara Menjalankan
+
+### Kebutuhan Sistem
+- Node.js LTS (>= 20.9.x)
+- npm
+
+### 1. Instalasi Dependensi
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Menjalankan Server Pengembangan (Dev)
+```bash
+npm run dev
+```
+Buka [http://localhost:3000](http://localhost:3000) pada browser Anda.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Build & Jalankan Mode Produksi
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Pengecekan Kualitas (Lint & Type-Check)
+```bash
+npm run lint
+npx tsc --noEmit
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur Folder
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+├── app/
+│   ├── api/contact/route.ts       # Endpoint API kontak & rate limiter
+│   ├── kontak/page.tsx            # Halaman Hubungi Kami (/kontak)
+│   ├── layanan/page.tsx           # Halaman Layanan (/layanan)
+│   ├── paket-harga/page.tsx       # Halaman Paket Harga (/paket-harga)
+│   ├── portofolio/page.tsx        # Halaman Portofolio (/portofolio)
+│   ├── tentang/page.tsx           # Halaman Tentang Kami (/tentang)
+│   ├── globals.css                # Token tema Tailwind v4 & keyframes wire-draw
+│   ├── icon.svg                   # Favicon SVG bernuansa cetak biru
+│   ├── layout.tsx                 # Root layout, Google Fonts (Bricolage & Instrument), Navbar, Footer
+│   ├── not-found.tsx              # Halaman 404 kustom
+│   ├── opengraph-image.tsx        # Dinamis Open Graph Image (next/og)
+│   ├── page.tsx                   # Halaman Beranda (/)
+│   ├── robots.ts                  # robots.txt otomatis
+│   └── sitemap.ts                 # sitemap.xml otomatis
+├── components/
+│   ├── cards/                     # PortfolioCard, PricingCard, ServiceCard, TestimonialCard
+│   ├── contact/                   # ContactForm (Client component dengan Zod & Hook Form)
+│   ├── faq/                       # FaqAccordion (Native details/summary)
+│   ├── layout/                    # Navbar, Footer, SkipLink, WhatsAppFloatingButton
+│   ├── pricing/                   # PricingComparisonTable, AddOnTable
+│   ├── sections/                  # Hero, HeroBlueprint, ValueProposition, ServicesGrid, ProcessSteps, PricingSummary, Testimonials, FaqSection, CtaBanner
+│   ├── seo/                       # JsonLd
+│   └── ui/                        # Badge, ButtonLink, Container, PageHeader, Section
+├── config/
+│   └── site.ts                    # Identitas merek, kontak WhatsApp, email, dan alamat
+├── content/                       # Seluruh data salinan & konten teks (terpisah dari tampilan)
+├── lib/                           # Helper cn, formatRupiah, buildWhatsAppUrl, createPageMetadata, rate-limit
+│   └── validations/contact.ts     # Skema validasi Zod form kontak
+└── types/
+    └── index.ts                   # Tipe TypeScript global
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Cara Mengganti Konten & Identitas Brand
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Semua data identitas dan teks dipisahkan dari komponen tampilan JSX:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Identitas Perusahaan / Brand**: Edit `src/config/site.ts`
+   - `name`: Nama brand
+   - `whatsappNumber`: Nomor WhatsApp format internasional tanpa `+` (contoh: `6281200000000`)
+   - `whatsappDisplay`: Format tampilan nomor WhatsApp
+   - `email`: Alamat email resmi
+   - `address`: Alamat kantor / usaha
+   - `hours`: Jam operasional
+2. **Paket & Harga**: Edit `src/content/packages.ts` (Tier harga, fitur, perbandingan, add-on)
+3. **Layanan**: Edit `src/content/services.ts`
+4. **Portofolio**: Edit `src/content/portfolio.ts`
+5. **Testimoni**: Edit `src/content/testimonials.ts`
+6. **FAQ**: Edit `src/content/faqs.ts`
+7. **Tentang Kami**: Edit `src/content/about.ts`
+8. **Keunggulan & Proses**: Edit `src/content/value-props.ts` dan `src/content/process.ts`
+
+---
+
+## Environment Variables
+
+Salin `.env.example` ke `.env.local` saat pengembangan:
+
+| Variabel | Keterangan | Wajib di Produksi? |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | URL domain situs (contoh: `https://domain-anda.com`), tanpa trailing slash | Ya |
+| `CONTACT_WEBHOOK_URL` | URL webhook tujuan penerima pesan formulir (Make, n8n, Slack, dsb.) | Ya (di dev jika kosong, pesan dicetak ke log dev) |
+
+---
+
+## Checklist Go-Live
+
+Sebelum meluncurkan ke domain produksi:
+- [ ] Ganti seluruh teks placeholder: Jalankan `grep -rn "PLACEHOLDER" src` dan ganti nilainya dengan data nyata usaha Anda.
+- [ ] Tangani data contoh (`isSample`): Periksa `grep -rn "isSample: true" src` untuk memperbarui testimoni dan portofolio dengan data klien riil atau sembunyikan section contoh.
+- [ ] Atur environment variables `NEXT_PUBLIC_SITE_URL` dan `CONTACT_WEBHOOK_URL` pada dashboard hosting (Vercel).
+- [ ] Uji pengiriman formulir kontak di produksi dan pastikan payload masuk ke webhook Anda.
+- [ ] Daftarkan sitemap (`https://domain-anda.com/sitemap.xml`) ke Google Search Console.
+
+---
+
+## Asumsi dan Keputusan
+
+1. **Framework & Engine**: Menggunakan Next.js 16 (App Router) dengan Tailwind CSS v4 bawaan `@tailwindcss/turbopack`. Token warna didefinisikan menggunakan direktif `@theme` dan variabel CSS pada `src/app/globals.css`.
+2. **Runtime Metadata & Cache**: Node.js runtime digunakan untuk prerendering `opengraph-image.tsx` dan `sitemap.ts` guna memastikan kompatibilitas penuh dengan static export/caching Next.js 16 tanpa menggunakan runtime Edge yang deprecated.
+3. **Komponen Client**: Hanya 2 komponen interaktif yang menggunakan `"use client"`: `Navbar` (untuk kontrol state mobile menu) dan `ContactForm` (untuk manipulasi input formulir dan umpan balik submit). Komponen lainnya, termasuk akordeon FAQ, menggunakan Server Component dan elemen semantik HTML5 murni (`<details>` dan `<summary>`).
+4. **Validasi Formulir & Honeypot**: Field honeypot `website` menggunakan posisi off-screen (`absolute -left-[9999px]`) tanpa `display: none` agar tetap terbaca oleh bot spam namun tidak dapat diakses pengguna biasa. Ketika field ini terisi, endpoint mengembalikan `200 OK` tanpa meneruskan ke webhook untuk mencegah deteksi bot.
+5. **Pencegahan Penyalahgunaan (Rate Limit)**: Menggunakan pemblokir permintaan dalam memori (sliding window 10 menit, batas 5 request per IP) sebagai lapis pertahanan dasar.
