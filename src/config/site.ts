@@ -1,17 +1,17 @@
 export const siteConfig = {
-  name: 'NamaBrand', // PLACEHOLDER
-  legalName: 'NamaBrand Studio', // PLACEHOLDER
-  tagline: 'Website yang membuat calon pelanggan menghubungi Anda', // PLACEHOLDER
+  name: 'nextweb',
+  legalName: 'Nextweb Studio',
+  tagline: 'Website modern & terjangkau untuk portofolio, organisasi, dan bisnismu',
   description:
-    'Jasa pembuatan company profile, landing page, dan website katalog untuk UMKM, startup, dan perusahaan. Harga jelas, konsultasi via WhatsApp.', // PLACEHOLDER
+    'Jasa pembuatan website modern, portofolio, dan landing page untuk pelajar, mahasiswa, kreator, dan bisnis pemula. Desain rapi, harga pas di kantong, konsultasi via WhatsApp.',
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
   locale: 'id_ID',
-  whatsappNumber: '6281200000000', // PLACEHOLDER: kode negara tanpa "+" dan tanpa 0 di depan
-  whatsappDisplay: '0812-0000-0000', // PLACEHOLDER
-  email: 'halo@namabrand.example', // PLACEHOLDER
-  address: 'Jl. Contoh No. 123, Kecamatan Contoh, Kota Contoh, Provinsi Contoh 12345', // PLACEHOLDER
-  hours: 'Senin–Jumat, 09.00–17.00 WIB', // PLACEHOLDER
-  social: { instagram: '', linkedin: '', youtube: '' }, // PLACEHOLDER: kosong = tidak ditampilkan
+  whatsappNumber: '6283116782202',
+  whatsappDisplay: '0831-1678-2202',
+  email: 'halo@nextweb.id',
+  address: 'Indonesia',
+  hours: 'Senin–Sabtu, 09.00–21.00 WIB',
+  social: { instagram: '', linkedin: '', youtube: '' },
   navItems: [
     { label: 'Beranda', href: '/' },
     { label: 'Layanan', href: '/layanan' },

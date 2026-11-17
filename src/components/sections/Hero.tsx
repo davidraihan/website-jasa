@@ -11,11 +11,11 @@ export function Hero() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Text Content */}
           <div className="lg:col-span-7">
-            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-              Website yang membuat calon pelanggan langsung menghubungi Anda
+            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+              Website modern dan terjangkau untuk bisnis Anda
             </h1>
-            <p className="mt-6 max-w-[60ch] text-lg leading-8 text-muted">
-              {siteConfig.name} membuat company profile, landing page, dan website katalog untuk UMKM, startup, dan perusahaan. Harga tertulis jelas, jadwal disepakati di awal, dan semua bisa dibicarakan lewat WhatsApp.
+            <p className="mt-5 max-w-[54ch] text-lg leading-8 text-muted">
+              {siteConfig.name} membuat website rapi, cepat, dan 100% responsif di ponsel. Konsultasi langsung via WhatsApp.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">

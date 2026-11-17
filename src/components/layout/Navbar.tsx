@@ -37,9 +37,14 @@ export function Navbar() {
       <div className="mx-auto flex h-full w-full max-w-page items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="font-display text-xl font-bold tracking-tight text-ink transition-colors hover:text-blueprint"
+          className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-ink transition-opacity hover:opacity-90"
         >
-          {siteConfig.name}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo.png"
+            alt="nextweb"
+            className="h-8 w-auto rounded"
+          />
         </Link>
 
         {/* Desktop Navigation */}

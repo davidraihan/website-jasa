@@ -15,9 +15,9 @@ export const needLabels: Record<(typeof needValues)[number], string> = {
 
 export const packageLabels: Record<(typeof packageValues)[number], string> = {
   'belum-tahu': 'Belum tahu, mohon disarankan',
-  basic: 'Basic',
-  business: 'Business',
-  premium: 'Premium',
+  basic: 'Starter (Rp 199.000)',
+  business: 'Kreator & Olshop (Rp 449.000)',
+  premium: 'Organisasi & Pro (Rp 899.000)',
 };
 
 export const materialLabels: Record<(typeof materialValues)[number], string> = {

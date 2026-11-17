@@ -2,45 +2,45 @@ import type { PricingPackage, ComparisonRow, AddOn } from '@/types';
 
 export const pricingPackages: PricingPackage[] = [
   {
-    id: 'basic', // PLACEHOLDER
-    name: 'Basic',
-    tagline: 'Untuk usaha yang baru mulai tampil online',
-    price: 1490000,
-    priceNote: 'Belum termasuk domain, hosting, dan pajak (jika berlaku)',
+    id: 'basic',
+    name: 'Starter',
+    tagline: 'Portofolio pribadi, CV digital, atau tugas akhir sekolah & kampus',
+    price: 199000,
+    priceNote: 'Sekali bayar. Pengerjaan cepat 1–2 hari kerja',
     featured: false,
     highlights: [
-      '1 halaman landing page',
-      'Tampil rapi di HP dan desktop',
-      'Formulir kontak dan tombol WhatsApp',
-      '1 putaran revisi',
+      '1 halaman portofolio / bio link kustom',
+      'Tampil rapi & interaktif di HP dan desktop',
+      'Tombol WhatsApp langsung & tautan media sosial',
+      '1 putaran revisi & bantuan setup',
     ],
   },
   {
-    id: 'business', // PLACEHOLDER
-    name: 'Business',
-    tagline: 'Untuk bisnis yang butuh profil lengkap',
-    price: 3490000,
-    priceNote: 'Belum termasuk domain, hosting, dan pajak (jika berlaku)',
+    id: 'business',
+    name: 'Kreator & Olshop',
+    tagline: 'Untuk jualan online, thrift shop, kreator konten, atau event pensi',
+    price: 449000,
+    priceNote: 'Sekali bayar. Pengerjaan 3–5 hari kerja',
     featured: true,
     highlights: [
-      'Hingga 6 halaman',
-      'Desain mengikuti brand Anda',
-      'SEO dasar dan Google Search Console',
-      '2 putaran revisi',
+      'Hingga 4 halaman (Beranda, Katalog, Info, Kontak)',
+      'Katalog produk/event dengan tombol order ke WhatsApp',
+      'Desain modern mengikuti identitas tokomu',
+      '2 putaran revisi & panduan kelola konten',
     ],
   },
   {
-    id: 'premium', // PLACEHOLDER
-    name: 'Premium',
-    tagline: 'Untuk perusahaan yang ingin tampil unggul',
-    price: 6990000,
-    priceNote: 'Belum termasuk domain, hosting, dan pajak (jika berlaku)',
+    id: 'premium',
+    name: 'Organisasi & Pro',
+    tagline: 'Untuk OSIS, BEM, komunitas hobi, festival, atau brand rintisan',
+    price: 899000,
+    priceNote: 'Sekali bayar. Pengerjaan 5–7 hari kerja',
     featured: false,
     highlights: [
-      'Hingga 12 halaman dan artikel',
-      'Desain kustom penuh',
-      'Riset kata kunci dasar',
-      '3 putaran revisi',
+      'Hingga 8 halaman lengkap & dinamis',
+      'Desain kustom penuh sesuai identitas brand/acara',
+      'SEO Google dasar & formulir pendaftaran terpadu',
+      '3 putaran revisi & garansi perbaikan 30 hari',
     ],
   },
 ];
@@ -50,12 +50,12 @@ export const comparisonRows: ComparisonRow[] = [
   {
     group: 'Cakupan',
     label: 'Jumlah halaman',
-    values: ['1 halaman', 'Hingga 6 halaman', 'Hingga 12 halaman'],
+    values: ['1 halaman', 'Hingga 4 halaman', 'Hingga 8 halaman'],
   },
   {
     group: 'Cakupan',
     label: 'Estimasi pengerjaan',
-    values: ['5 hari kerja', '10 hari kerja', '15 hari kerja'],
+    values: ['1–2 hari kerja', '3–5 hari kerja', '5–7 hari kerja'],
   },
   {
     group: 'Cakupan',
@@ -64,39 +64,39 @@ export const comparisonRows: ComparisonRow[] = [
   },
   {
     group: 'Cakupan',
-    label: 'Halaman artikel',
+    label: 'Halaman artikel atau blog',
     values: [false, false, true],
   },
   // Desain dan teknis
   {
     group: 'Desain dan teknis',
     label: 'Dasar desain',
-    values: ['Template yang disesuaikan', 'Mengikuti warna dan font brand', 'Kustom penuh'],
+    values: ['Template modern disesuaikan', 'Mengikuti warna dan tema tokomu', 'Desain kustom penuh'],
   },
   {
     group: 'Desain dan teknis',
-    label: 'Tampilan responsif',
+    label: 'Tampilan responsif di HP',
     values: [true, true, true],
   },
   {
     group: 'Desain dan teknis',
-    label: 'Formulir kontak dan tombol WhatsApp',
+    label: 'Tombol order langsung WhatsApp',
     values: [true, true, true],
   },
   {
     group: 'Desain dan teknis',
-    label: 'Peta dan tautan media sosial',
+    label: 'Tautan media sosial & portofolio',
+    values: [true, true, true],
+  },
+  {
+    group: 'Desain dan teknis',
+    label: 'Formulir kontak / pendaftaran',
     values: [false, true, true],
   },
   {
     group: 'Desain dan teknis',
-    label: 'Pelacakan pengunjung',
-    values: [false, true, true],
-  },
-  {
-    group: 'Desain dan teknis',
-    label: 'Pengaturan domain dan SSL',
-    values: ['Panduan', 'Dibantu', 'Dibantu'],
+    label: 'Bantuan setup domain & hosting',
+    values: ['Panduan gratis', 'Dibantu setup', 'Dibantu setup penuh'],
   },
   // SEO
   {
@@ -111,46 +111,46 @@ export const comparisonRows: ComparisonRow[] = [
   },
   {
     group: 'SEO',
-    label: 'Riset kata kunci dasar',
-    values: [false, false, true],
+    label: 'Optimasi kecepatan loading (Lighthouse > 90)',
+    values: [true, true, true],
   },
   // Dukungan
   {
     group: 'Dukungan',
-    label: 'Perbaikan bug setelah rilis',
+    label: 'Garansi perbaikan bug setelah rilis',
     values: ['14 hari', '30 hari', '60 hari'],
   },
   {
     group: 'Dukungan',
-    label: 'Panduan pengelolaan',
-    values: ['Dokumen singkat', 'Dokumen dan video', 'Dokumen, video, dan sesi tanya jawab 30 menit'],
+    label: 'Panduan pengelolaan mandiri',
+    values: ['Dokumen ringkas', 'Dokumen dan video singkat', 'Dokumen, video, dan sesi tanya jawab'],
   },
 ];
 
 export const addOns: AddOn[] = [
   {
-    label: 'Halaman tambahan', // PLACEHOLDER
-    price: 'Rp 150.000 / halaman',
-    note: 'Di luar jumlah halaman paket',
+    label: 'Halaman tambahan',
+    price: 'Rp 50.000 / halaman',
+    note: 'Di luar jumlah halaman paket yang dipilih',
   },
   {
-    label: 'Putaran revisi tambahan', // PLACEHOLDER
-    price: 'Rp 200.000 / putaran',
+    label: 'Putaran revisi tambahan',
+    price: 'Rp 50.000 / putaran',
     note: 'Satu putaran = satu kumpulan perubahan yang dikirim sekaligus',
   },
   {
-    label: 'Penulisan konten', // PLACEHOLDER
-    price: 'Rp 100.000 / halaman',
-    note: 'Teks disusun tim kami dari brief Anda',
+    label: 'Bantuan penulisan teks / copywriting',
+    price: 'Rp 50.000 / halaman',
+    note: 'Teks menarik disusun dari ide/materi dasarmu',
   },
   {
-    label: 'Versi bahasa Inggris', // PLACEHOLDER
-    price: 'Rp 250.000 / halaman',
-    note: 'Sudah termasuk terjemahan',
+    label: 'Setup custom domain (.my.id / .com)',
+    price: 'Rp 75.000 / domain',
+    note: 'Bantuan menghubungkan nama domain ke websitemu',
   },
   {
-    label: 'Perawatan bulanan', // PLACEHOLDER
-    price: 'Mulai Rp 250.000 / bulan',
-    note: 'Pembaruan konten, pemantauan, dan laporan ringkas',
+    label: 'Perawatan & update berkala',
+    price: 'Mulai Rp 99.000 / bulan',
+    note: 'Bantuan ganti foto, update teks, dan cek kesehatan web',
   },
 ];
