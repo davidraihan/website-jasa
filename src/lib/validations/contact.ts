@@ -15,9 +15,9 @@ export const needLabels: Record<(typeof needValues)[number], string> = {
 
 export const packageLabels: Record<(typeof packageValues)[number], string> = {
   'belum-tahu': 'Belum tahu, mohon disarankan',
-  basic: 'Starter (Rp 199.000)',
-  business: 'Kreator & Olshop (Rp 449.000)',
-  premium: 'Organisasi & Pro (Rp 899.000)',
+  basic: 'Starter',
+  business: 'Kreator & Olshop',
+  premium: 'Organisasi & Pro',
 };
 
 export const materialLabels: Record<(typeof materialValues)[number], string> = {
@@ -28,16 +28,17 @@ export const materialLabels: Record<(typeof materialValues)[number], string> = {
 
 export const contactSchema = z.object({
   nama: z.string().trim().min(2, 'Nama minimal 2 karakter').max(80, 'Nama maksimal 80 karakter'),
-  email: z.string().trim().email('Format email belum benar'),
-  whatsapp: z
+  email: z.string().trim().toLowerCase().email('Format email belum benar'),
+  phone: z
     .string()
     .trim()
-    .regex(/^(\+62|62|0)8[1-9][0-9]{6,11}$/, 'Nomor WhatsApp belum benar. Tulis angka saja, contoh: 081234567890'),
+    .regex(/^(\+62|62|0)8[1-9][0-9]{6,11}$/, 'Nomor HP belum benar. Tulis angka saja, contoh: 081234567890'),
   jenisKebutuhan: z.enum(needValues),
   paket: z.enum(packageValues),
   kesiapanMateri: z.enum(materialValues),
   pesan: z.string().trim().min(10, 'Pesan minimal 10 karakter').max(1000, 'Pesan maksimal 1000 karakter'),
-  website: z.string().optional(), // honeypot: jika terisi, route menganggap bot dan mengembalikan 200
+  voucherCode: z.string().trim().max(32).optional(),
+  website: z.string().optional(),
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;

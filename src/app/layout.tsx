@@ -1,11 +1,14 @@
+import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { siteConfig } from '@/config/site';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { Navbar } from '@/components/layout/Navbar';
+import { NavbarAuthSlot } from '@/components/layout/NavbarAuthSlot';
 import { Footer } from '@/components/layout/Footer';
-import { WhatsAppFloatingButton } from '@/components/layout/WhatsAppFloatingButton';
+import { SiteShell } from '@/components/layout/SiteShell';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -36,12 +39,29 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="id" className={jakarta.variable}>
       <body>
         <SkipLink />
-        <Navbar />
-        <main id="konten-utama" tabIndex={-1}>
+        <SiteShell
+          navbar={
+            <Navbar
+              authSlot={
+                <Suspense
+                  fallback={
+                    <Link
+                      href="/masuk"
+                      className="inline-flex min-h-10 items-center rounded-control px-3 text-sm font-semibold text-ink"
+                    >
+                      Masuk
+                    </Link>
+                  }
+                >
+                  <NavbarAuthSlot />
+                </Suspense>
+              }
+            />
+          }
+          footer={<Footer />}
+        >
           {children}
-        </main>
-        <Footer />
-        <WhatsAppFloatingButton />
+        </SiteShell>
       </body>
     </html>
   );

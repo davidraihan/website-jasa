@@ -37,25 +37,3 @@
   .on-ink :focus-visible { outline-color: var(--color-signal); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 }
-
-/* Latar grid cetak biru: dipakai hanya di hero */
-.bg-blueprint-grid {
-  background-color: var(--color-paper);
-  background-image:
-    linear-gradient(to right, rgb(58 103 176 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(58 103 176 / 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-/* Satu-satunya animasi non-interaktif: wireframe "digambar" saat halaman dimuat */
-@keyframes wire-draw {
-  from { clip-path: inset(0 100% 0 0); opacity: 0.2; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-.wire-draw {
-  animation: wire-draw 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wire-draw { animation: none; }
-}

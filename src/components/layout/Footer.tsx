@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
-import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
 
 export async function Footer() {
   'use cache';
@@ -9,7 +8,7 @@ export async function Footer() {
   return (
     <footer className="border-t border-ink bg-ink text-paper on-ink">
       <div className="mx-auto w-full max-w-page px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {/* Brand Info */}
           <div>
             <span className="font-display text-xl font-bold tracking-tight text-paper">
@@ -39,6 +38,14 @@ export async function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/pesan"
+                  className="text-paper/80 underline underline-offset-4 hover:text-paper"
+                >
+                  Pesan website
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -48,16 +55,6 @@ export async function Footer() {
               Kontak
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-paper/80">
-              <li>
-                <a
-                  href={buildWhatsAppUrl(waMessages.general)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4 hover:text-paper"
-                >
-                  WhatsApp: {siteConfig.whatsappDisplay}
-                </a>
-              </li>
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}
@@ -71,32 +68,12 @@ export async function Footer() {
               </li>
             </ul>
           </div>
-
-          {/* Legal / Notes */}
-          <div>
-            <h2 className="font-display text-base font-semibold text-paper">
-              Konsultasi
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-paper/80">
-              Siap mulai proyek website Anda? Diskusikan kebutuhan usaha Anda bersama tim kami.
-            </p>
-            <div className="mt-4">
-              <a
-                href={buildWhatsAppUrl(waMessages.general)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-control border-2 border-paper px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-paper hover:text-ink"
-              >
-                Hubungi via WhatsApp
-              </a>
-            </div>
-          </div>
         </div>
 
         {/* Copyright */}
         <div className="mt-12 border-t border-paper/10 pt-8 text-center text-xs text-paper/60 sm:flex sm:justify-between sm:text-left">
           <p>© {currentYear} {siteConfig.legalName}. Hak cipta dilindungi.</p>
-          <p className="mt-2 sm:mt-0">Dibuat dengan Next.js & Tailwind CSS</p>
+          <p className="mt-2 sm:mt-0">Dibuat dengan Next.js &amp; Tailwind CSS</p>
         </div>
       </div>
     </footer>

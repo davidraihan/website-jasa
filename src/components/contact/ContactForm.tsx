@@ -1,22 +1,38 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MessageCircle, CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import {
   contactSchema,
   needValues,
   packageValues,
   materialValues,
   needLabels,
-  packageLabels,
   materialLabels,
   type ContactFormValues,
 } from '@/lib/validations/contact';
-import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
-export function ContactForm() {
+export interface ContactFormProps {
+  initialEmail?: string;
+  initialName?: string;
+  activeVoucherCode?: string;
+}
+
+const packageLabels: Record<(typeof packageValues)[number], string> = {
+  'belum-tahu': 'Belum tahu, mohon disarankan',
+  basic: 'Starter',
+  business: 'Kreator & Olshop',
+  premium: 'Organisasi & Pro',
+};
+
+export function ContactForm({
+  initialEmail = '',
+  initialName = '',
+  activeVoucherCode,
+}: ContactFormProps = {}) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submittedData, setSubmittedData] = useState<ContactFormValues | null>(null);
@@ -29,13 +45,14 @@ export function ContactForm() {
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      nama: '',
-      email: '',
-      whatsapp: '',
+      nama: initialName,
+      email: initialEmail,
+      phone: '',
       jenisKebutuhan: 'company-profile',
       paket: 'belum-tahu',
       kesiapanMateri: 'sebagian',
       pesan: '',
+      voucherCode: activeVoucherCode ?? '',
       website: '',
     },
   });
@@ -69,9 +86,6 @@ export function ContactForm() {
   };
 
   if (isSuccess && submittedData) {
-    const waText = `Halo, saya ${submittedData.nama} (${submittedData.email}). Saya tertarik dengan pembuatan website jenis ${needLabels[submittedData.jenisKebutuhan]} (paket: ${packageLabels[submittedData.paket]}).`;
-    const waUrl = buildWhatsAppUrl(waText);
-
     return (
       <div
         role="status"
@@ -89,24 +103,22 @@ export function ContactForm() {
           </h2>
         </div>
         <p className="mt-4 text-base leading-7 text-muted">
-          Pesan Anda telah berhasil kami terima. Tim kami akan membalas via email atau WhatsApp pada jam kerja.
+          Konsultasi Anda telah tersimpan ke dashboard tim kami. Kami akan merespons ke {submittedData.email} pada jam kerja.
         </p>
 
-        <div className="mt-8 border-t border-line/60 pt-6">
-          <p className="text-sm font-semibold text-ink">
-            Ingin respon lebih cepat?
-          </p>
-          <div className="mt-3">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-signal px-5 font-semibold text-ink transition-colors hover:bg-signal-soft"
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              <span>Lanjutkan di WhatsApp</span>
-            </a>
-          </div>
+        <div className="mt-8 border-t border-line/60 pt-6 flex flex-wrap gap-3">
+          <Link
+            href="/pesan"
+            className="inline-flex min-h-11 items-center justify-center rounded-control bg-signal px-5 font-semibold text-ink transition-colors hover:bg-signal-soft"
+          >
+            Lanjut pesan paket
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center justify-center rounded-control border border-line px-5 text-sm font-semibold text-ink transition-colors hover:bg-mist"
+          >
+            Kembali ke Beranda
+          </Link>
         </div>
       </div>
     );
@@ -124,24 +136,17 @@ export function ContactForm() {
           className="flex items-start gap-3 rounded-control border border-danger/40 bg-danger/10 p-4 text-danger text-sm"
         >
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">{serverError}</p>
-            <p className="mt-1 text-xs">
-              Atau silakan langsung{' '}
-              <a
-                href={buildWhatsAppUrl('Halo, saya ingin konsultasi pembuatan website.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 font-semibold"
-              >
-                hubungi kami via WhatsApp
-              </a>.
-            </p>
-          </div>
+          <p className="font-semibold">{serverError}</p>
         </div>
       )}
 
-      {/* Honeypot field (hidden from view but accessible in DOM, offscreen) */}
+      <input type="hidden" {...register('voucherCode')} />
+      {activeVoucherCode && (
+        <div className="rounded-control border border-success/40 bg-success/5 px-4 py-3 text-sm text-ink">
+          Voucher diskon <code className="font-mono font-bold">{activeVoucherCode}</code> aktif dan disertakan pada formulir ini.
+        </div>
+      )}
+
       <div className="absolute -left-[9999px] top-auto h-0 w-0 overflow-hidden" aria-hidden="true">
         <label htmlFor="hp-website">Website URL (leave blank)</label>
         <input
@@ -153,7 +158,6 @@ export function ContactForm() {
         />
       </div>
 
-      {/* Nama */}
       <div>
         <label htmlFor="nama" className="block text-sm font-semibold text-ink">
           Nama lengkap <span className="text-danger">*</span>
@@ -174,7 +178,6 @@ export function ContactForm() {
         )}
       </div>
 
-      {/* Email & WhatsApp (2-col on md) */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="email" className="block text-sm font-semibold text-ink">
@@ -197,28 +200,27 @@ export function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="whatsapp" className="block text-sm font-semibold text-ink">
-            Nomor WhatsApp <span className="text-danger">*</span>
+          <label htmlFor="phone" className="block text-sm font-semibold text-ink">
+            Nomor HP <span className="text-danger">*</span>
           </label>
           <input
-            id="whatsapp"
+            id="phone"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            aria-invalid={!!errors.whatsapp}
-            aria-describedby={errors.whatsapp ? 'whatsapp-error' : undefined}
+            aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? 'phone-error' : undefined}
             className="mt-2 min-h-11 w-full rounded-control border border-muted bg-white px-3 text-base text-ink focus:border-blueprint focus:outline-none"
-            {...register('whatsapp')}
+            {...register('phone')}
           />
-          {errors.whatsapp && (
-            <p id="whatsapp-error" className="mt-1 text-sm text-danger">
-              {errors.whatsapp.message}
+          {errors.phone && (
+            <p id="phone-error" className="mt-1 text-sm text-danger">
+              {errors.phone.message}
             </p>
           )}
         </div>
       </div>
 
-      {/* Jenis Kebutuhan & Paket */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="jenisKebutuhan" className="block text-sm font-semibold text-ink">
@@ -255,8 +257,7 @@ export function ContactForm() {
         </div>
       </div>
 
-      {/* Kesiapan Materi (fieldset with legend and radio group) */}
-      <fieldset className="border-t border-line/60 pt-4">
+      <fieldset>
         <legend className="text-sm font-semibold text-ink">
           Kesiapan materi website Anda
         </legend>
@@ -278,8 +279,7 @@ export function ContactForm() {
         </div>
       </fieldset>
 
-      {/* Pesan */}
-      <div className="border-t border-line/60 pt-4">
+      <div>
         <label htmlFor="pesan" className="block text-sm font-semibold text-ink">
           Ceritakan kebutuhan Anda <span className="text-danger">*</span>
         </label>
@@ -298,7 +298,6 @@ export function ContactForm() {
         )}
       </div>
 
-      {/* Submit Button */}
       <div className="pt-2">
         <button
           type="submit"

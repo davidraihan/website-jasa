@@ -1,11 +1,12 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { createPageMetadata } from '@/lib/seo';
-import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
-import { pricingPackages, comparisonRows, addOns } from '@/content/packages';
-import { faqs } from '@/content/faqs';
+import { comparisonRows } from '@/content/packages';
+import { getAddOns, getFaqs, getPackages, getPromoSettings } from '@/lib/store-data';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Container } from '@/components/ui/Container';
 import { PricingCard } from '@/components/cards/PricingCard';
+import { PricingSectionContent } from '@/components/pricing/PricingSectionContent';
 import { PricingComparisonTable } from '@/components/pricing/PricingComparisonTable';
 import { AddOnTable } from '@/components/pricing/AddOnTable';
 import { FaqSection } from '@/components/sections/FaqSection';
@@ -14,15 +15,22 @@ import { CtaBanner } from '@/components/sections/CtaBanner';
 export const metadata: Metadata = createPageMetadata({
   title: 'Paket Harga Jasa Pembuatan Website',
   description:
-    'Bandingkan paket Basic, Business, dan Premium. Harga, jumlah halaman, revisi, dan estimasi pengerjaan tertulis jelas.',
+    'Bandingkan paket Starter, Kreator & Olshop, dan Organisasi & Pro. Harga, jumlah halaman, revisi, dan estimasi pengerjaan tertulis jelas.',
   path: '/paket-harga',
 });
 
-const pricingFaqs = faqs.filter((f) =>
-  ['waktu', 'domain-hosting', 'revisi', 'pembayaran'].includes(f.id),
-);
+export default async function PaketHargaPage() {
+  const [packages, addOns, promo, allFaqs] = await Promise.all([
+    getPackages(),
+    getAddOns(),
+    getPromoSettings(),
+    getFaqs(),
+  ]);
 
-export default function PaketHargaPage() {
+  const preferredIds = ['waktu', 'domain-hosting', 'revisi', 'pembayaran'];
+  const picked = allFaqs.filter((f) => preferredIds.includes(f.id));
+  const pricingFaqs = picked.length > 0 ? picked : allFaqs.slice(0, 4);
+
   return (
     <>
       <PageHeader
@@ -30,29 +38,35 @@ export default function PaketHargaPage() {
         description="Pilihan paket transparan dengan ruang lingkup, estimasi waktu, dan jumlah revisi yang tertulis jelas."
       />
 
-      {/* 3 Pricing Cards */}
       <section id="daftar-paket" aria-labelledby="heading-daftar-paket" className="py-16 sm:py-24">
         <Container>
           <h2 id="heading-daftar-paket" className="sr-only">
             Pilihan paket harga website
           </h2>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {pricingPackages.map((pkg) => (
-              <PricingCard key={pkg.id} pkg={pkg} variant="full" />
-            ))}
-          </div>
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                {packages.map((pkg) => (
+                  <PricingCard key={pkg.id} pkg={pkg} variant="full" />
+                ))}
+              </div>
+            }
+          >
+            <PricingSectionContent
+              packages={packages}
+              promoEnabled={promo.enabled}
+              promoDurationDays={promo.durationDays}
+              variant="full"
+              nextPath="/paket-harga"
+            />
+          </Suspense>
 
-          {/* Catatan Harga */}
-          <div className="mt-8 rounded-panel border border-line bg-mist/30 p-4 sm:p-6 text-sm text-muted">
-            <p className="font-semibold text-ink">Catatan penting seputar harga:</p>
-            <p className="mt-1 leading-relaxed">
-              Seluruh harga yang tertera di halaman ini merupakan acuan awal (placeholder). Biaya akhir, rincian teknis, dan jadwal pengerjaan akan disepakati secara tertulis di dalam dokumen penawaran resmi sebelum pengerjaan dimulai.
-            </p>
-          </div>
+          <p className="mt-8 text-sm text-muted">
+            Biaya akhir, rincian teknis, dan jadwal pengerjaan disepakati tertulis sebelum pengerjaan dimulai.
+          </p>
         </Container>
       </section>
 
-      {/* Comparison Table Section */}
       <section id="perbandingan" aria-labelledby="heading-perbandingan" className="border-t border-line bg-mist/20 py-16 sm:py-24">
         <Container>
           <div className="max-w-[65ch]">
@@ -62,18 +76,17 @@ export default function PaketHargaPage() {
             >
               Perbandingan fitur antar paket
             </h2>
-            <p className="mt-3 text-lg text-muted">
-              Bandingkan fitur, dukungan teknis, dan ruang lingkup tiap paket secara rinci.
+            <p className="mt-3 text-base text-muted">
+              Semua paket sudah responsif di HP, dilengkapi meta SEO dasar, dan dioptimasi kecepatannya.
             </p>
           </div>
 
           <div className="mt-10">
-            <PricingComparisonTable packages={pricingPackages} rows={comparisonRows} />
+            <PricingComparisonTable packages={packages} rows={comparisonRows} />
           </div>
         </Container>
       </section>
 
-      {/* Add-on Table Section */}
       <section id="add-on" aria-labelledby="heading-addon" className="border-t border-line py-16 sm:py-24">
         <Container>
           <div className="max-w-[65ch]">
@@ -94,7 +107,6 @@ export default function PaketHargaPage() {
         </Container>
       </section>
 
-      {/* FAQ Section with 4 questions */}
       <FaqSection
         items={pricingFaqs}
         heading="Pertanyaan seputar paket & pembayaran"
@@ -102,14 +114,12 @@ export default function PaketHargaPage() {
         id="faq-paket"
       />
 
-      {/* CTA Banner */}
       <CtaBanner
         title="Butuh solusi atau fitur khusus?"
         description="Ceritakan rencana proyek website Anda. Kami siap memberikan saran paket atau membuat penawaran khusus."
         primary={{
-          label: 'Konsultasi via WhatsApp',
-          href: buildWhatsAppUrl(waMessages.general),
-          external: true,
+          label: 'Pesan website',
+          href: '/pesan',
         }}
         secondary={{
           label: 'Isi formulir konsultasi',

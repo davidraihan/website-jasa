@@ -1,9 +1,13 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { pricingPackages } from '@/content/packages';
+import { getPackages, getPromoSettings } from '@/lib/store-data';
 import { Container } from '@/components/ui/Container';
 import { PricingCard } from '@/components/cards/PricingCard';
+import { PricingSectionContent } from '@/components/pricing/PricingSectionContent';
 
-export function PricingSummary() {
+export async function PricingSummary() {
+  const [packages, promo] = await Promise.all([getPackages(), getPromoSettings()]);
+
   return (
     <section id="paket" aria-labelledby="heading-paket" className="py-16 sm:py-24">
       <Container>
@@ -27,10 +31,24 @@ export function PricingSummary() {
           </Link>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
-          {pricingPackages.map((pkg) => (
-            <PricingCard key={pkg.id} pkg={pkg} variant="summary" />
-          ))}
+        <div className="mt-12">
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                {packages.map((pkg) => (
+                  <PricingCard key={pkg.id} pkg={pkg} variant="summary" />
+                ))}
+              </div>
+            }
+          >
+            <PricingSectionContent
+              packages={packages}
+              promoEnabled={promo.enabled}
+              promoDurationDays={promo.durationDays}
+              variant="summary"
+              nextPath="/#paket"
+            />
+          </Suspense>
         </div>
       </Container>
     </section>

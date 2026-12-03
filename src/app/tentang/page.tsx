@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Check } from 'lucide-react';
 import { createPageMetadata } from '@/lib/seo';
 import { siteConfig } from '@/config/site';
-import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
 import { aboutContent } from '@/content/about';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Container } from '@/components/ui/Container';
@@ -28,7 +27,6 @@ export default function TentangPage() {
         description={aboutContent.description}
       />
 
-      {/* Story / Intro Paragraphs */}
       <section id="cerita" aria-labelledby="heading-cerita" className="py-16 sm:py-20 border-b border-line">
         <Container>
           <div className="max-w-[65ch]">
@@ -44,7 +42,6 @@ export default function TentangPage() {
         </Container>
       </section>
 
-      {/* 3 Work Values (dibatasi garis atas, bukan kartu) */}
       <section id="nilai-kerja" aria-labelledby="heading-nilai" className="py-16 sm:py-20 border-b border-line">
         <Container>
           <div className="max-w-[65ch]">
@@ -71,7 +68,6 @@ export default function TentangPage() {
         </Container>
       </section>
 
-      {/* Team Section (Avatar inisial dalam lingkaran, tanpa foto) */}
       <section id="tim" aria-labelledby="heading-tim" className="py-16 sm:py-20 border-b border-line bg-mist/30">
         <Container>
           <div className="max-w-[65ch]">
@@ -109,7 +105,6 @@ export default function TentangPage() {
         </Container>
       </section>
 
-      {/* Standar yang kami pegang */}
       <section id="standar" aria-labelledby="heading-standar" className="py-16 sm:py-20 border-b border-line">
         <Container>
           <div className="max-w-[65ch]">
@@ -132,14 +127,12 @@ export default function TentangPage() {
         </Container>
       </section>
 
-      {/* CTA Banner */}
       <CtaBanner
         title="Ingin bekerja sama dengan tim kami?"
         description="Ceritakan rencana proyek Anda. Kami siap memberikan masukan objektif dan penawaran transparan."
         primary={{
-          label: 'Mulai percakapan di WhatsApp',
-          href: buildWhatsAppUrl(waMessages.general),
-          external: true,
+          label: 'Pesan website',
+          href: '/pesan',
         }}
         secondary={{
           label: 'Isi formulir konsultasi',

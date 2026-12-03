@@ -26,9 +26,6 @@ export function ServicesGrid({
               >
                 Jenis website yang kami kerjakan
               </h2>
-              <p className="mt-3 max-w-[60ch] text-lg text-muted">
-                Pilihan solusi website yang dirancang sesuai tujuan bisnis Anda.
-              </p>
             </div>
             {variant === 'compact' && (
               <Link

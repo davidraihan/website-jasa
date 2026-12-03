@@ -75,21 +75,6 @@ export const comparisonRows: ComparisonRow[] = [
   },
   {
     group: 'Desain dan teknis',
-    label: 'Tampilan responsif di HP',
-    values: [true, true, true],
-  },
-  {
-    group: 'Desain dan teknis',
-    label: 'Tombol order langsung WhatsApp',
-    values: [true, true, true],
-  },
-  {
-    group: 'Desain dan teknis',
-    label: 'Tautan media sosial & portofolio',
-    values: [true, true, true],
-  },
-  {
-    group: 'Desain dan teknis',
     label: 'Formulir kontak / pendaftaran',
     values: [false, true, true],
   },
@@ -98,21 +83,10 @@ export const comparisonRows: ComparisonRow[] = [
     label: 'Bantuan setup domain & hosting',
     values: ['Panduan gratis', 'Dibantu setup', 'Dibantu setup penuh'],
   },
-  // SEO
   {
-    group: 'SEO',
-    label: 'Judul dan deskripsi tiap halaman',
-    values: [true, true, true],
-  },
-  {
-    group: 'SEO',
+    group: 'Desain dan teknis',
     label: 'Sitemap dan Google Search Console',
     values: [false, true, true],
-  },
-  {
-    group: 'SEO',
-    label: 'Optimasi kecepatan loading (Lighthouse > 90)',
-    values: [true, true, true],
   },
   // Dukungan
   {

@@ -1,6 +1,5 @@
 import { Container } from '@/components/ui/Container';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
 
 export default function NotFound() {
   return (
@@ -17,12 +16,8 @@ export default function NotFound() {
           <ButtonLink href="/" variant="primary">
             Kembali ke Beranda
           </ButtonLink>
-          <ButtonLink
-            href={buildWhatsAppUrl(waMessages.general)}
-            variant="secondary"
-            external
-          >
-            Chat via WhatsApp
+          <ButtonLink href="/pesan" variant="secondary">
+            Pesan website
           </ButtonLink>
         </div>
       </Container>

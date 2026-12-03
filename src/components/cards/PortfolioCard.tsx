@@ -1,5 +1,4 @@
 import type { PortfolioItem } from '@/types';
-import { Badge } from '@/components/ui/Badge';
 
 interface PortfolioCardProps {
   item: PortfolioItem;
@@ -86,14 +85,9 @@ export function PortfolioCard({ item }: PortfolioCardProps) {
         </div>
 
         {/* Content Details */}
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-blueprint">
-            {item.category}
-          </span>
-          {item.isSample && (
-            <Badge variant="sample">Contoh</Badge>
-          )}
-        </div>
+        <span className="mt-4 block text-xs font-semibold uppercase tracking-wider text-blueprint">
+          {item.category}
+        </span>
 
         <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-ink">
           {item.title}

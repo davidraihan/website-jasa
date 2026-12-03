@@ -1,8 +1,11 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { MessageCircle, Mail, Clock, MapPin } from 'lucide-react';
+import { connection } from 'next/server';
+import { Mail, Clock, MapPin, ClipboardList } from 'lucide-react';
 import { createPageMetadata } from '@/lib/seo';
 import { siteConfig } from '@/config/site';
-import { buildWhatsAppUrl, waMessages } from '@/lib/whatsapp';
+import { getCurrentAuth } from '@/lib/auth';
+import { isClaimActive } from '@/lib/discounts';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Container } from '@/components/ui/Container';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -10,9 +13,22 @@ import { ContactForm } from '@/components/contact/ContactForm';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Hubungi Kami',
-  description: `Ceritakan kebutuhan website Anda. Hubungi ${siteConfig.name} lewat WhatsApp, email, atau formulir konsultasi.`,
+  description: `Ceritakan kebutuhan website Anda. Hubungi ${siteConfig.name} lewat email atau formulir konsultasi langsung.`,
   path: '/kontak',
 });
+
+async function ContactFormWithAuth() {
+  await connection();
+  const auth = await getCurrentAuth();
+  const activeVoucherCode = auth?.claim && isClaimActive(auth.claim) ? auth.claim.code : undefined;
+  return (
+    <ContactForm
+      initialEmail={auth?.user.email}
+      initialName={auth?.user.name}
+      activeVoucherCode={activeVoucherCode}
+    />
+  );
+}
 
 export default function KontakPage() {
   return (
@@ -25,47 +41,39 @@ export default function KontakPage() {
       <section id="kontak-langsung" aria-labelledby="heading-kontak-langsung" className="py-16 sm:py-24">
         <Container>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Hubungi Langsung */}
             <div className="lg:col-span-5">
               <h2
                 id="heading-kontak-langsung"
                 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"
               >
-                Hubungi langsung
+                Pesan atau konsultasi langsung
               </h2>
               <p className="mt-3 text-base leading-7 text-muted">
-                Untuk pertanyaan singkat atau respon tercepat, silakan hubungi kami langsung via WhatsApp atau email resmi kami.
+                Jika Anda sudah menentukan paket, buat pesanan langsung di sistem agar diproses lebih cepat oleh tim kami.
               </p>
 
-              {/* WhatsApp Callout */}
-              <div className="mt-8 rounded-panel border-2 border-ink bg-white p-6 shadow-sm">
+              <div className="mt-8 rounded-panel border border-line bg-white p-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-wa text-white">
-                    <MessageCircle className="h-6 w-6" aria-hidden="true" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blueprint-50 text-blueprint">
+                    <ClipboardList className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-display text-lg font-bold text-ink">
-                      WhatsApp Resmi
+                      Pemesanan Paket Website
                     </h3>
-                    <p className="text-sm font-semibold text-wa">
-                      {siteConfig.whatsappDisplay}
+                    <p className="text-sm text-muted">
+                      Status dapat dipantau dari akun Anda
                     </p>
                   </div>
                 </div>
                 <div className="mt-5">
-                  <ButtonLink
-                    href={buildWhatsAppUrl(waMessages.general)}
-                    variant="primary"
-                    className="w-full"
-                    external
-                  >
-                    Chat via WhatsApp
+                  <ButtonLink href="/pesan" variant="primary" className="w-full">
+                    Buat pesanan paket
                   </ButtonLink>
                 </div>
               </div>
 
-              {/* Details List */}
-              <div className="mt-8 space-y-6 rounded-panel border border-line bg-mist/30 p-6 text-sm">
+              <div className="mt-8 space-y-4 text-sm">
                 <div className="flex items-start gap-3">
                   <Mail className="mt-1 h-5 w-5 shrink-0 text-blueprint" aria-hidden="true" />
                   <div>
@@ -99,12 +107,13 @@ export default function KontakPage() {
               </div>
             </div>
 
-            {/* Right Column: Contact Form */}
             <div className="lg:col-span-7">
               <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl mb-6">
                 Formulir konsultasi
               </h2>
-              <ContactForm />
+              <Suspense fallback={<ContactForm />}>
+                <ContactFormWithAuth />
+              </Suspense>
             </div>
           </div>
         </Container>

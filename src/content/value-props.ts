@@ -25,8 +25,8 @@ export const valueProps: ValueProp[] = [
   {
     id: 'chat', // PLACEHOLDER
     icon: 'message',
-    title: 'Ngobrol langsung lewat WhatsApp',
+    title: 'Pantau progres secara langsung',
     description:
-      'Brief, revisi, dan pertanyaan dibahas langsung dengan tim yang mengerjakan website Anda.',
+      'Brief, catatan revisi, dan status pengerjaan tercatat rapi dan bisa dipantau dari akun Anda.',
   },
 ];

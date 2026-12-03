@@ -1,5 +1,9 @@
 export type PackageId = 'basic' | 'business' | 'premium';
 
+export type OrderStatus = 'pending' | 'processing' | 'completed' | 'cancelled';
+
+export type ConsultationStatus = 'new' | 'reviewed' | 'archived';
+
 export interface ValueProp {
   id: string;
   title: string;
@@ -24,10 +28,11 @@ export interface PricingPackage {
   id: PackageId;
   name: string;
   tagline: string;
-  price: number; // rupiah, sekali bayar
+  price: number;
   priceNote: string;
   featured: boolean;
   highlights: string[];
+  discountAmount?: number;
 }
 
 export type CellValue = string | boolean;
@@ -35,10 +40,11 @@ export type CellValue = string | boolean;
 export interface ComparisonRow {
   group: string;
   label: string;
-  values: [CellValue, CellValue, CellValue]; // urutan: basic, business, premium
+  values: [CellValue, CellValue, CellValue];
 }
 
 export interface AddOn {
+  id?: string;
   label: string;
   price: string;
   note: string;
@@ -49,7 +55,7 @@ export interface Testimonial {
   quote: string;
   name: string;
   role: string;
-  isSample?: boolean; // true = data contoh, tampil dengan Badge "Contoh"
+  isSample?: boolean;
 }
 
 export interface FaqItem {
@@ -65,5 +71,46 @@ export interface PortfolioItem {
   summary: string;
   tags: string[];
   layout: 'hero' | 'catalog' | 'article';
-  isSample?: boolean; // true = data contoh, tampil dengan Badge "Contoh"
+  isSample?: boolean;
+}
+
+export interface PromoSettings {
+  enabled: boolean;
+  durationDays: number;
+  updatedAt: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderCode: string;
+  userId: string | null;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  packageId: PackageId;
+  packageName: string;
+  basePrice: number;
+  discountAmount: number;
+  finalPrice: number;
+  voucherCode: string | null;
+  addons: string[];
+  notes: string;
+  status: OrderStatus;
+  adminNote: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ConsultationRecord {
+  id: string;
+  nama: string;
+  email: string;
+  phone: string;
+  jenisKebutuhan: string;
+  paket: string;
+  kesiapanMateri: string;
+  pesan: string;
+  voucherCode: string | null;
+  status: ConsultationStatus;
+  createdAt: number;
 }

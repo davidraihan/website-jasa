@@ -5,7 +5,7 @@ export const faqs: FaqItem[] = [
     id: 'waktu', // PLACEHOLDER
     question: 'Berapa lama website selesai?',
     answer:
-      'Tergantung paket: 5 hari kerja (Basic), 10 hari kerja (Business), 15 hari kerja (Premium). Hitungan dimulai sejak materi lengkap kami terima.',
+      'Tergantung paket: 1–2 hari kerja (Starter), 3–5 hari kerja (Kreator & Olshop), 5–7 hari kerja (Organisasi & Pro). Hitungan dimulai sejak materi lengkap kami terima.',
   },
   {
     id: 'persiapan', // PLACEHOLDER
@@ -29,7 +29,7 @@ export const faqs: FaqItem[] = [
     id: 'revisi', // PLACEHOLDER
     question: 'Bagaimana aturan revisi?',
     answer:
-      'Basic 1 putaran, Business 2 putaran, Premium 3 putaran. Satu putaran adalah satu kumpulan perubahan yang dikirim sekaligus. Revisi tambahan dikenakan biaya sesuai daftar add-on.',
+      'Starter 1 putaran, Kreator & Olshop 2 putaran, Organisasi & Pro 3 putaran. Satu putaran adalah satu kumpulan perubahan yang dikirim sekaligus. Revisi tambahan dikenakan biaya sesuai daftar add-on.',
   },
   {
     id: 'toko-online', // PLACEHOLDER

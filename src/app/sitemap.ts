@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/config/site';
 
-const routes = ['', '/layanan', '/paket-harga', '/portofolio', '/tentang', '/kontak'];
+const routes = ['', '/layanan', '/paket-harga', '/portofolio', '/tentang', '/kontak', '/pesan'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

@@ -29,7 +29,7 @@ export function PricingComparisonTable({
     >
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
         <caption className="sr-only">
-          Tabel perbandingan detail fitur paket website Basic, Business, dan Premium
+          Tabel perbandingan detail fitur paket website Starter, Kreator & Olshop, dan Organisasi & Pro
         </caption>
         <thead>
           <tr className="border-b-2 border-line bg-mist">

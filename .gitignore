@@ -43,3 +43,6 @@ lh-*.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local sqlite database
+/data
