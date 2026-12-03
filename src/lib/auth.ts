@@ -25,7 +25,8 @@ export async function createSession(userId: string): Promise<void> {
   const tokenHash = hashSessionToken(token);
   const expiresAt = Date.now() + SESSION_DURATION_MS;
 
-  getDb().insert(sessions).values({ tokenHash, userId, expiresAt }).run();
+  const db = await getDb();
+  await db.insert(sessions).values({ tokenHash, userId, expiresAt }).run();
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
@@ -41,7 +42,8 @@ export async function deleteCurrentSession(): Promise<void> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (token) {
-    getDb().delete(sessions).where(eq(sessions.tokenHash, hashSessionToken(token))).run();
+    const db = await getDb();
+    await db.delete(sessions).where(eq(sessions.tokenHash, hashSessionToken(token))).run();
   }
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
@@ -52,9 +54,9 @@ export async function getCurrentAuth(): Promise<AuthSession | null> {
   if (!token) return null;
 
   const tokenHash = hashSessionToken(token);
-  const db = getDb();
+  const db = await getDb();
 
-  const row = db
+  const row = await db
     .select({
       userId: users.id,
       name: users.name,
@@ -67,11 +69,11 @@ export async function getCurrentAuth(): Promise<AuthSession | null> {
     .get();
 
   if (!row || row.sessionExpiresAt <= Date.now()) {
-    if (row) db.delete(sessions).where(eq(sessions.tokenHash, tokenHash)).run();
+    if (row) await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash)).run();
     return null;
   }
 
-  const claimRow = db
+  const claimRow = await db
     .select({
       code: discountClaims.code,
       claimedAt: discountClaims.claimedAt,

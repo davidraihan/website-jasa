@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import Database from 'better-sqlite3';
-import { drizzle } from 'drizzle-orm/better-sqlite3';
-import * as schema from './schema';
-import { addOns as defaultAddOns, pricingPackages as defaultPackages } from '@/content/packages';
-import { services as defaultServices } from '@/content/services';
-import { portfolioItems as defaultPortfolio } from '@/content/portfolio';
-import { faqs as defaultFaqs } from '@/content/faqs';
-import { DEFAULT_PACKAGE_DISCOUNTS } from '@/lib/discounts';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
+import * as schema from './schema.ts';
+import { addOns as defaultAddOns, pricingPackages as defaultPackages } from '../content/packages.ts';
+import { services as defaultServices } from '../content/services.ts';
+import { portfolioItems as defaultPortfolio } from '../content/portfolio.ts';
+import { faqs as defaultFaqs } from '../content/faqs.ts';
+import { DEFAULT_PACKAGE_DISCOUNTS } from '../lib/discounts.ts';
 
 const SCHEMA_SQL = `
   PRAGMA foreign_keys = ON;
@@ -125,122 +125,196 @@ const SCHEMA_SQL = `
   );
 `;
 
-function seedInitialContent(db: ReturnType<typeof drizzle<typeof schema>>) {
+async function seedInitialContent(db: ReturnType<typeof drizzle<typeof schema>>) {
   const now = Date.now();
+  const [pkgRow, addonRow, promoRow, svcRow, portRow, faqRow] = await Promise.all([
+    db.select({ id: schema.packages.id }).from(schema.packages).limit(1).get(),
+    db.select({ id: schema.addons.id }).from(schema.addons).limit(1).get(),
+    db.select({ id: schema.promoSettings.id }).from(schema.promoSettings).limit(1).get(),
+    db.select({ id: schema.services.id }).from(schema.services).limit(1).get(),
+    db.select({ id: schema.portfolioItems.id }).from(schema.portfolioItems).limit(1).get(),
+    db.select({ id: schema.faqs.id }).from(schema.faqs).limit(1).get(),
+  ]);
 
-  if (db.select().from(schema.packages).all().length === 0) {
-    defaultPackages.forEach((pkg, index) => {
-      db.insert(schema.packages)
+  const tasks: Promise<unknown>[] = [];
+
+  if (!pkgRow) {
+    tasks.push(
+      db
+        .insert(schema.packages)
+        .values(
+          defaultPackages.map((pkg, index) => ({
+            id: pkg.id,
+            name: pkg.name,
+            tagline: pkg.tagline,
+            price: pkg.price,
+            priceNote: pkg.priceNote,
+            featured: pkg.featured ? 1 : 0,
+            highlightsJson: JSON.stringify(pkg.highlights),
+            discountAmount: DEFAULT_PACKAGE_DISCOUNTS[pkg.id],
+            sortOrder: index,
+            updatedAt: now,
+          })),
+        )
+        .onConflictDoNothing()
+        .run(),
+    );
+  }
+
+  if (!addonRow) {
+    tasks.push(
+      db
+        .insert(schema.addons)
+        .values(
+          defaultAddOns.map((item, index) => ({
+            id: `addon-${index + 1}`,
+            label: item.label,
+            price: item.price,
+            note: item.note,
+            sortOrder: index,
+          })),
+        )
+        .onConflictDoNothing()
+        .run(),
+    );
+  }
+
+  if (!promoRow) {
+    tasks.push(
+      db
+        .insert(schema.promoSettings)
         .values({
-          id: pkg.id,
-          name: pkg.name,
-          tagline: pkg.tagline,
-          price: pkg.price,
-          priceNote: pkg.priceNote,
-          featured: pkg.featured ? 1 : 0,
-          highlightsJson: JSON.stringify(pkg.highlights),
-          discountAmount: DEFAULT_PACKAGE_DISCOUNTS[pkg.id],
-          sortOrder: index,
+          id: 'default',
+          enabled: 1,
+          durationDays: 7,
           updatedAt: now,
         })
-        .run();
-    });
+        .onConflictDoNothing()
+        .run(),
+    );
   }
 
-  if (db.select().from(schema.addons).all().length === 0) {
-    defaultAddOns.forEach((item, index) => {
-      db.insert(schema.addons)
-        .values({
-          id: `addon-${index + 1}`,
-          label: item.label,
-          price: item.price,
-          note: item.note,
-          sortOrder: index,
-        })
-        .run();
-    });
+  if (!svcRow) {
+    tasks.push(
+      db
+        .insert(schema.services)
+        .values(
+          defaultServices.map((svc, index) => ({
+            id: svc.id,
+            title: svc.title,
+            summary: svc.summary,
+            idealFor: svc.idealFor,
+            deliverablesJson: JSON.stringify(svc.deliverables),
+            sortOrder: index,
+          })),
+        )
+        .onConflictDoNothing()
+        .run(),
+    );
   }
 
-  if (db.select().from(schema.promoSettings).all().length === 0) {
-    db.insert(schema.promoSettings)
-      .values({
-        id: 'default',
-        enabled: 1,
-        durationDays: 7,
-        updatedAt: now,
-      })
-      .run();
+  if (!portRow) {
+    tasks.push(
+      db
+        .insert(schema.portfolioItems)
+        .values(
+          defaultPortfolio.map((item, index) => ({
+            id: item.id,
+            title: item.title,
+            category: item.category,
+            summary: item.summary,
+            tagsJson: JSON.stringify(item.tags),
+            layout: item.layout,
+            isSample: item.isSample ? 1 : 0,
+            sortOrder: index,
+          })),
+        )
+        .onConflictDoNothing()
+        .run(),
+    );
   }
 
-  if (db.select().from(schema.services).all().length === 0) {
-    defaultServices.forEach((svc, index) => {
-      db.insert(schema.services)
-        .values({
-          id: svc.id,
-          title: svc.title,
-          summary: svc.summary,
-          idealFor: svc.idealFor,
-          deliverablesJson: JSON.stringify(svc.deliverables),
-          sortOrder: index,
-        })
-        .run();
-    });
+  if (!faqRow) {
+    tasks.push(
+      db
+        .insert(schema.faqs)
+        .values(
+          defaultFaqs.map((faq, index) => ({
+            id: faq.id,
+            question: faq.question,
+            answer: faq.answer,
+            sortOrder: index,
+          })),
+        )
+        .onConflictDoNothing()
+        .run(),
+    );
   }
 
-  if (db.select().from(schema.portfolioItems).all().length === 0) {
-    defaultPortfolio.forEach((item, index) => {
-      db.insert(schema.portfolioItems)
-        .values({
-          id: item.id,
-          title: item.title,
-          category: item.category,
-          summary: item.summary,
-          tagsJson: JSON.stringify(item.tags),
-          layout: item.layout,
-          isSample: item.isSample ? 1 : 0,
-          sortOrder: index,
-        })
-        .run();
-    });
-  }
-
-  if (db.select().from(schema.faqs).all().length === 0) {
-    defaultFaqs.forEach((faq, index) => {
-      db.insert(schema.faqs)
-        .values({
-          id: faq.id,
-          question: faq.question,
-          answer: faq.answer,
-          sortOrder: index,
-        })
-        .run();
-    });
+  if (tasks.length > 0) {
+    await Promise.all(tasks);
   }
 }
 
-export function createDatabase(filePath: string) {
-  if (filePath !== ':memory:') {
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+function resolveDatabaseTarget(explicitUrl?: string, explicitAuthToken?: string) {
+  if (explicitUrl) {
+    return { url: explicitUrl, authToken: explicitAuthToken };
   }
-  const sqlite = new Database(filePath);
-  if (filePath !== ':memory:') {
-    sqlite.pragma('journal_mode = WAL');
+
+  const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+  const tursoAuthToken = process.env.TURSO_AUTH_TOKEN?.trim();
+  if (tursoUrl) {
+    return { url: tursoUrl, authToken: tursoAuthToken };
   }
-  sqlite.pragma('busy_timeout = 5000');
-  sqlite.exec(SCHEMA_SQL);
-  const db = drizzle(sqlite, { schema });
-  seedInitialContent(db);
+
+  if (process.env.VERCEL) {
+    throw new Error('TURSO_DATABASE_URL wajib dikonfigurasi untuk deployment Vercel.');
+  }
+
+  const dbPath = path.join(process.cwd(), 'data', 'app.db');
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  return { url: `file:${dbPath}`, authToken: undefined };
+}
+
+export async function createDatabase(explicitUrl?: string, explicitAuthToken?: string) {
+  const { url, authToken } = resolveDatabaseTarget(explicitUrl, explicitAuthToken);
+  const client = createClient({
+    url,
+    ...(authToken ? { authToken } : {}),
+    timeout: 5000,
+  });
+
+  if (url.startsWith('file:')) {
+    await client.execute('PRAGMA journal_mode = WAL');
+  }
+  await client.executeMultiple(SCHEMA_SQL);
+
+  const db = drizzle(client, { schema });
+  await seedInitialContent(db);
   return db;
 }
 
-export type AppDatabase = ReturnType<typeof createDatabase>;
+export type AppDatabase = Awaited<ReturnType<typeof createDatabase>>;
 
-const globalForDb = globalThis as unknown as { __appDbV2?: AppDatabase };
+const globalForDb = globalThis as unknown as {
+  __appDbV3?: AppDatabase;
+  __appDbV3Promise?: Promise<AppDatabase>;
+};
 
-export function getDb(): AppDatabase {
-  if (!globalForDb.__appDbV2) {
-    const dbPath = path.join(process.cwd(), 'data', 'app.db');
-    globalForDb.__appDbV2 = createDatabase(dbPath);
+export async function getDb(): Promise<AppDatabase> {
+  if (globalForDb.__appDbV3) {
+    return globalForDb.__appDbV3;
   }
-  return globalForDb.__appDbV2;
+  if (!globalForDb.__appDbV3Promise) {
+    globalForDb.__appDbV3Promise = createDatabase()
+      .then((db) => {
+        globalForDb.__appDbV3 = db;
+        return db;
+      })
+      .catch((err) => {
+        globalForDb.__appDbV3Promise = undefined;
+        throw err;
+      });
+  }
+  return globalForDb.__appDbV3Promise;
 }

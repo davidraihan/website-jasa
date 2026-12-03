@@ -38,10 +38,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Data add-on belum lengkap.' }, { status: 422 });
   }
 
-  const db = getDb();
-  const count = db.select().from(addons).all().length;
+  const db = await getDb();
+  const count = (await db.select({ id: addons.id }).from(addons).all()).length;
   const id = randomUUID();
-  db.insert(addons)
+  await db
+    .insert(addons)
     .values({ id, ...parsed.data, sortOrder: count })
     .run();
 
@@ -60,8 +61,9 @@ export async function PUT(request: Request) {
   }
 
   const { id, ...rest } = parsed.data;
-  const result = getDb().update(addons).set(rest).where(eq(addons.id, id)).run();
-  if (result.changes === 0) {
+  const db = await getDb();
+  const result = await db.update(addons).set(rest).where(eq(addons.id, id)).run();
+  if (result.rowsAffected === 0) {
     return NextResponse.json({ ok: false, message: 'Add-on tidak ditemukan.' }, { status: 404 });
   }
   invalidate();
@@ -78,8 +80,9 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: false, message: 'ID add-on diperlukan.' }, { status: 422 });
   }
 
-  const result = getDb().delete(addons).where(eq(addons.id, parsed.data.id)).run();
-  if (result.changes === 0) {
+  const db = await getDb();
+  const result = await db.delete(addons).where(eq(addons.id, parsed.data.id)).run();
+  if (result.rowsAffected === 0) {
     return NextResponse.json({ ok: false, message: 'Add-on tidak ditemukan.' }, { status: 404 });
   }
   invalidate();

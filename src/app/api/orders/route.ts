@@ -68,7 +68,8 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const orderCode = generateOrderCode();
 
-  getDb()
+  const db = await getDb();
+  await db
     .insert(orders)
     .values({
       id,

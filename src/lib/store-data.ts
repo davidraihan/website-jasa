@@ -25,7 +25,8 @@ export async function getPackages(): Promise<PricingPackage[]> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const rows = getDb().select().from(packages).orderBy(asc(packages.sortOrder)).all();
+  const db = await getDb();
+  const rows = await db.select().from(packages).orderBy(asc(packages.sortOrder)).all();
   return rows.map((row) => ({
     id: row.id as PackageId,
     name: row.name,
@@ -42,7 +43,8 @@ export async function getAddOns(): Promise<AddOn[]> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const rows = getDb().select().from(addons).orderBy(asc(addons.sortOrder)).all();
+  const db = await getDb();
+  const rows = await db.select().from(addons).orderBy(asc(addons.sortOrder)).all();
   return rows.map((row) => ({
     id: row.id,
     label: row.label,
@@ -55,7 +57,8 @@ export async function getPromoSettings(): Promise<PromoSettings> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const row = getDb().select().from(promoSettings).get();
+  const db = await getDb();
+  const row = await db.select().from(promoSettings).get();
   if (!row) {
     return { enabled: true, durationDays: 7, updatedAt: Date.now() };
   }
@@ -70,7 +73,8 @@ export async function getServices(): Promise<Service[]> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const rows = getDb().select().from(services).orderBy(asc(services.sortOrder)).all();
+  const db = await getDb();
+  const rows = await db.select().from(services).orderBy(asc(services.sortOrder)).all();
   return rows.map((row) => ({
     id: row.id,
     title: row.title,
@@ -84,7 +88,8 @@ export async function getPortfolioItems(): Promise<PortfolioItem[]> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const rows = getDb().select().from(portfolioItems).orderBy(asc(portfolioItems.sortOrder)).all();
+  const db = await getDb();
+  const rows = await db.select().from(portfolioItems).orderBy(asc(portfolioItems.sortOrder)).all();
   return rows.map((row) => ({
     id: row.id,
     title: row.title,
@@ -100,7 +105,8 @@ export async function getFaqs(): Promise<FaqItem[]> {
   'use cache';
   cacheTag(SITE_CONTENT_TAG);
 
-  const rows = getDb().select().from(faqs).orderBy(asc(faqs.sortOrder)).all();
+  const db = await getDb();
+  const rows = await db.select().from(faqs).orderBy(asc(faqs.sortOrder)).all();
   return rows.map((row) => ({
     id: row.id,
     question: row.question,

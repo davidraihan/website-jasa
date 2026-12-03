@@ -8,20 +8,24 @@ import { PromoManager } from '@/components/admin/PromoManager';
 
 async function PromoContent() {
   await requireAdmin();
-  const [settings, packages] = await Promise.all([getPromoSettings(), getPackages()]);
-  const claims = getDb()
-    .select({
-      id: discountClaims.id,
-      code: discountClaims.code,
-      claimedAt: discountClaims.claimedAt,
-      expiresAt: discountClaims.expiresAt,
-      userName: users.name,
-      userEmail: users.email,
-    })
-    .from(discountClaims)
-    .innerJoin(users, eq(discountClaims.userId, users.id))
-    .orderBy(desc(discountClaims.claimedAt))
-    .all();
+  const db = await getDb();
+  const [settings, packages, claims] = await Promise.all([
+    getPromoSettings(),
+    getPackages(),
+    db
+      .select({
+        id: discountClaims.id,
+        code: discountClaims.code,
+        claimedAt: discountClaims.claimedAt,
+        expiresAt: discountClaims.expiresAt,
+        userName: users.name,
+        userEmail: users.email,
+      })
+      .from(discountClaims)
+      .innerJoin(users, eq(discountClaims.userId, users.id))
+      .orderBy(desc(discountClaims.claimedAt))
+      .all(),
+  ]);
 
   return (
     <PromoManager

@@ -31,22 +31,26 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, message: 'Pengaturan promo tidak valid.' }, { status: 422 });
   }
 
-  const db = getDb();
+  const db = await getDb();
   const now = Date.now();
   const { enabled, durationDays, packageDiscounts } = parsed.data;
 
-  db.update(promoSettings)
+  await db
+    .update(promoSettings)
     .set({ enabled: enabled ? 1 : 0, durationDays, updatedAt: now })
     .where(eq(promoSettings.id, 'default'))
     .run();
 
   if (packageDiscounts) {
-    for (const item of packageDiscounts) {
-      db.update(packages)
-        .set({ discountAmount: item.discountAmount, updatedAt: now })
-        .where(eq(packages.id, item.id))
-        .run();
-    }
+    await Promise.all(
+      packageDiscounts.map((item) =>
+        db
+          .update(packages)
+          .set({ discountAmount: item.discountAmount, updatedAt: now })
+          .where(eq(packages.id, item.id))
+          .run(),
+      ),
+    );
   }
 
   revalidateTag(SITE_CONTENT_TAG, { expire: 0 });

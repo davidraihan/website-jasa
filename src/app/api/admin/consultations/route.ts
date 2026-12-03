@@ -27,8 +27,8 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: false, message: 'Status konsultasi tidak valid.' }, { status: 422 });
   }
 
-  const db = getDb();
-  const existing = db
+  const db = await getDb();
+  const existing = await db
     .select({ id: consultations.id })
     .from(consultations)
     .where(eq(consultations.id, parsed.data.id))
@@ -37,7 +37,8 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: false, message: 'Konsultasi tidak ditemukan.' }, { status: 404 });
   }
 
-  db.update(consultations)
+  await db
+    .update(consultations)
     .set({ status: parsed.data.status })
     .where(eq(consultations.id, parsed.data.id))
     .run();

@@ -37,13 +37,14 @@ export async function PUT(request: Request) {
   }
 
   const data = parsed.data;
-  const db = getDb();
+  const db = await getDb();
 
   if (data.featured) {
-    db.update(packages).set({ featured: 0 }).run();
+    await db.update(packages).set({ featured: 0 }).run();
   }
 
-  db.update(packages)
+  await db
+    .update(packages)
     .set({
       name: data.name,
       tagline: data.tagline,

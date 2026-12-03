@@ -35,9 +35,9 @@ export async function POST(request: Request) {
     const emailLimited = enforceRateLimit(`register:email:${email}`);
     if (emailLimited) return emailLimited;
   }
-  const db = getDb();
+  const db = await getDb();
 
-  const existing = db.select({ id: users.id }).from(users).where(eq(users.email, email)).get();
+  const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).get();
   if (existing) {
     return NextResponse.json(
       { ok: false, message: 'Email sudah terdaftar. Silakan masuk.' },
@@ -47,7 +47,8 @@ export async function POST(request: Request) {
 
   const id = randomUUID();
   try {
-    db.insert(users)
+    await db
+      .insert(users)
       .values({
         id,
         name,

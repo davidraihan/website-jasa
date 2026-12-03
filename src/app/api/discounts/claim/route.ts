@@ -47,7 +47,8 @@ export async function POST(request: Request) {
   const code = generateVoucherCode();
 
   try {
-    getDb()
+    const db = await getDb();
+    await db
       .insert(discountClaims)
       .values({
         id: randomUUID(),

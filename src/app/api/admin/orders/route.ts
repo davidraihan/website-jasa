@@ -16,7 +16,8 @@ export async function GET() {
   const auth = await requireAdminApi();
   if (auth.error) return auth.error;
 
-  const rows = getDb().select().from(orders).orderBy(desc(orders.createdAt)).all();
+  const db = await getDb();
+  const rows = await db.select().from(orders).orderBy(desc(orders.createdAt)).all();
   return NextResponse.json({ ok: true, orders: rows });
 }
 
@@ -37,14 +38,15 @@ export async function PATCH(request: Request) {
   }
 
   const { id, status, adminNote } = parsed.data;
-  const db = getDb();
-  const existing = db.select({ id: orders.id }).from(orders).where(eq(orders.id, id)).get();
+  const db = await getDb();
+  const existing = await db.select({ id: orders.id }).from(orders).where(eq(orders.id, id)).get();
   if (!existing) {
     return NextResponse.json({ ok: false, message: 'Pesanan tidak ditemukan.' }, { status: 404 });
   }
 
   const updatedAt = Date.now();
-  db.update(orders)
+  await db
+    .update(orders)
     .set({ status, adminNote, updatedAt })
     .where(eq(orders.id, id))
     .run();

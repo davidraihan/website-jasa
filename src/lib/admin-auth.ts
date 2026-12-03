@@ -14,13 +14,13 @@ export const ADMIN_COOKIE_NAME = 'nw_admin_session';
 function getAdminConfig() {
   const isProd = process.env.NODE_ENV === 'production';
   const email = (process.env.ADMIN_EMAIL ?? 'admin@nextweb.id').trim().toLowerCase();
-  const rawPassword = process.env.ADMIN_PASSWORD ?? (!isProd ? 'admin12345' : '');
+  const rawPassword = process.env.ADMIN_PASSWORD ?? (!isProd ? 'janganyadekya123' : '');
   const password =
-    isProd && rawPassword === 'ganti-sandi-admin-yang-kuat' ? '' : rawPassword;
+    isProd && rawPassword === 'janganyadekya123' ? '' : rawPassword;
 
   const rawSecret =
     process.env.ADMIN_SESSION_SECRET ??
-    (!isProd ? 'dev-nextweb-admin-secret-key-change-me' : '');
+    (!isProd ? 'fdbc5bd3e53cead3d2077c671c3193a876a2d84dfe30855b50f2e07e04430f98' : '');
   const secret = isProd && !isStrongAdminSecret(rawSecret) ? '' : rawSecret;
 
   if (isProd && (!password || !secret)) {

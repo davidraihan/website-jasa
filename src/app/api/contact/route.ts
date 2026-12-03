@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     discountAmount = getPackageDiscount(lead.paket, matched?.discountAmount);
   }
 
-  getDb()
+  const db = await getDb();
+  await db
     .insert(consultations)
     .values({
       id: randomUUID(),

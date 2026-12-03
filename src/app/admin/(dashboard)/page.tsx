@@ -38,13 +38,15 @@ function buildMonthlySeries(
   return buckets;
 }
 
-function loadOverviewMetrics() {
-  const db = getDb();
+async function loadOverviewMetrics() {
+  const db = await getDb();
   const now = Date.now();
 
-  const allOrders = db.select().from(orders).orderBy(desc(orders.createdAt)).all();
-  const allConsults = db.select().from(consultations).all();
-  const allClaims = db.select().from(discountClaims).all();
+  const [allOrders, allConsults, allClaims] = await Promise.all([
+    db.select().from(orders).orderBy(desc(orders.createdAt)).all(),
+    db.select().from(consultations).all(),
+    db.select().from(discountClaims).all(),
+  ]);
 
   const activeOrders = allOrders.filter((o) => o.status === 'pending' || o.status === 'processing').length;
   const totalRevenue = allOrders
@@ -78,7 +80,7 @@ async function OverviewContent() {
     totalClaims,
     monthlySeries,
     recentOrders,
-  } = loadOverviewMetrics();
+  } = await loadOverviewMetrics();
 
   return (
     <>

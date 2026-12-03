@@ -43,7 +43,8 @@ export async function POST(request: Request) {
     }
   }
 
-  const user = getDb().select().from(users).where(eq(users.email, email)).get();
+  const db = await getDb();
+  const user = await db.select().from(users).where(eq(users.email, email)).get();
 
   if (!user || !verifyPassword(password, user.passwordHash)) {
     logSecurityEvent('login_failed', { hasIp: Boolean(ip) });

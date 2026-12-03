@@ -33,7 +33,8 @@ async function OrdersListGate() {
     redirect('/masuk?next=/pesanan-saya');
   }
 
-  const rows = getDb()
+  const db = await getDb();
+  const rows = await db
     .select()
     .from(orders)
     .where(or(eq(orders.userId, auth.user.id), eq(orders.customerEmail, auth.user.email)))

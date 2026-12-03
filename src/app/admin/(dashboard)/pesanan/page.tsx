@@ -14,9 +14,11 @@ import { OrdersManager } from '@/components/admin/OrdersManager';
 
 async function OrdersContent() {
   await requireAdmin();
-  const db = getDb();
-  const orderRows = db.select().from(orders).orderBy(desc(orders.createdAt)).all();
-  const consultRows = db.select().from(consultations).orderBy(desc(consultations.createdAt)).all();
+  const db = await getDb();
+  const [orderRows, consultRows] = await Promise.all([
+    db.select().from(orders).orderBy(desc(orders.createdAt)).all(),
+    db.select().from(consultations).orderBy(desc(consultations.createdAt)).all(),
+  ]);
 
   const initialOrders: OrderRecord[] = orderRows.map((o) => ({
     id: o.id,

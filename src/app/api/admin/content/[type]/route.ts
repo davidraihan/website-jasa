@@ -53,7 +53,7 @@ export async function POST(
 
   const { type } = await context.params;
   const body = await request.json().catch(() => null);
-  const db = getDb();
+  const db = await getDb();
 
   if (type === 'services') {
     const parsed = serviceSchema.safeParse(body);
@@ -61,8 +61,9 @@ export async function POST(
       return NextResponse.json({ ok: false, message: 'Data layanan tidak valid.' }, { status: 422 });
     }
     const id = randomUUID();
-    const count = db.select().from(services).all().length;
-    db.insert(services)
+    const count = (await db.select({ id: services.id }).from(services).all()).length;
+    await db
+      .insert(services)
       .values({
         id,
         title: parsed.data.title,
@@ -73,6 +74,7 @@ export async function POST(
       })
       .run();
     invalidateAll();
+    logSecurityEvent('admin_mutation', { resource: 'services', action: 'create' });
     return NextResponse.json({ ok: true, id }, { status: 201 });
   }
 
@@ -82,8 +84,9 @@ export async function POST(
       return NextResponse.json({ ok: false, message: 'Data portofolio tidak valid.' }, { status: 422 });
     }
     const id = randomUUID();
-    const count = db.select().from(portfolioItems).all().length;
-    db.insert(portfolioItems)
+    const count = (await db.select({ id: portfolioItems.id }).from(portfolioItems).all()).length;
+    await db
+      .insert(portfolioItems)
       .values({
         id,
         title: parsed.data.title,
@@ -96,6 +99,7 @@ export async function POST(
       })
       .run();
     invalidateAll();
+    logSecurityEvent('admin_mutation', { resource: 'portfolio', action: 'create' });
     return NextResponse.json({ ok: true, id }, { status: 201 });
   }
 
@@ -105,8 +109,9 @@ export async function POST(
       return NextResponse.json({ ok: false, message: 'Data FAQ tidak valid.' }, { status: 422 });
     }
     const id = randomUUID();
-    const count = db.select().from(faqs).all().length;
-    db.insert(faqs)
+    const count = (await db.select({ id: faqs.id }).from(faqs).all()).length;
+    await db
+      .insert(faqs)
       .values({
         id,
         question: parsed.data.question,
@@ -115,6 +120,7 @@ export async function POST(
       })
       .run();
     invalidateAll();
+    logSecurityEvent('admin_mutation', { resource: 'faqs', action: 'create' });
     return NextResponse.json({ ok: true, id }, { status: 201 });
   }
 
@@ -130,14 +136,14 @@ export async function PUT(
 
   const { type } = await context.params;
   const body = await request.json().catch(() => null);
-  const db = getDb();
+  const db = await getDb();
 
   if (type === 'services') {
     const parsed = serviceSchema.extend({ id: z.string().trim().min(1).max(100) }).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ ok: false, message: 'Data layanan tidak valid.' }, { status: 422 });
     }
-    const res = db
+    const res = await db
       .update(services)
       .set({
         title: parsed.data.title,
@@ -147,7 +153,7 @@ export async function PUT(
       })
       .where(eq(services.id, parsed.data.id))
       .run();
-    if (res.changes === 0) {
+    if (res.rowsAffected === 0) {
       return NextResponse.json({ ok: false, message: 'Layanan tidak ditemukan.' }, { status: 404 });
     }
     invalidateAll();
@@ -160,7 +166,7 @@ export async function PUT(
     if (!parsed.success) {
       return NextResponse.json({ ok: false, message: 'Data portofolio tidak valid.' }, { status: 422 });
     }
-    const res = db
+    const res = await db
       .update(portfolioItems)
       .set({
         title: parsed.data.title,
@@ -171,7 +177,7 @@ export async function PUT(
       })
       .where(eq(portfolioItems.id, parsed.data.id))
       .run();
-    if (res.changes === 0) {
+    if (res.rowsAffected === 0) {
       return NextResponse.json({ ok: false, message: 'Portofolio tidak ditemukan.' }, { status: 404 });
     }
     invalidateAll();
@@ -184,12 +190,12 @@ export async function PUT(
     if (!parsed.success) {
       return NextResponse.json({ ok: false, message: 'Data FAQ tidak valid.' }, { status: 422 });
     }
-    const res = db
+    const res = await db
       .update(faqs)
       .set({ question: parsed.data.question, answer: parsed.data.answer })
       .where(eq(faqs.id, parsed.data.id))
       .run();
-    if (res.changes === 0) {
+    if (res.rowsAffected === 0) {
       return NextResponse.json({ ok: false, message: 'FAQ tidak ditemukan.' }, { status: 404 });
     }
     invalidateAll();
@@ -213,14 +219,14 @@ export async function DELETE(
     return NextResponse.json({ ok: false, message: 'ID wajib diisi.' }, { status: 422 });
   }
 
-  const db = getDb();
-  let changes = 0;
-  if (type === 'services') changes = db.delete(services).where(eq(services.id, parsed.data.id)).run().changes;
-  else if (type === 'portfolio') changes = db.delete(portfolioItems).where(eq(portfolioItems.id, parsed.data.id)).run().changes;
-  else if (type === 'faqs') changes = db.delete(faqs).where(eq(faqs.id, parsed.data.id)).run().changes;
+  const db = await getDb();
+  let rowsAffected = 0;
+  if (type === 'services') rowsAffected = (await db.delete(services).where(eq(services.id, parsed.data.id)).run()).rowsAffected;
+  else if (type === 'portfolio') rowsAffected = (await db.delete(portfolioItems).where(eq(portfolioItems.id, parsed.data.id)).run()).rowsAffected;
+  else if (type === 'faqs') rowsAffected = (await db.delete(faqs).where(eq(faqs.id, parsed.data.id)).run()).rowsAffected;
   else return NextResponse.json({ ok: false, message: 'Tipe konten tidak dikenal.' }, { status: 404 });
 
-  if (changes === 0) {
+  if (rowsAffected === 0) {
     return NextResponse.json({ ok: false, message: 'Konten tidak ditemukan.' }, { status: 404 });
   }
 
